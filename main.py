@@ -1,9 +1,11 @@
 import os,sqlite3,time,hashlib,secrets
+from pathlib import Path
 from typing import Optional
 from collections import defaultdict,deque
 from fastapi import FastAPI,Request,HTTPException,Header,Depends
 from fastapi.responses import JSONResponse,FileResponse
-DB=os.getenv('DB_PATH','konditerskaya.db'); app=FastAPI(title='Кондитерская API',version='1.0.0')
+BASE_DIR=Path(__file__).resolve().parent
+DB=os.getenv('DB_PATH','/tmp/konditerskaya.db' if os.getenv('VERCEL') else str(BASE_DIR/'konditerskaya.db')); app=FastAPI(title='Кондитерская API',version='1.0.0')
 def db():
  c=sqlite3.connect(DB);c.row_factory=sqlite3.Row;return c
 with db() as c:
@@ -111,4 +113,4 @@ def factorize(n:int):
  if n>1:factors.append({'prime':n,'power':1})
  return {'number':original,'factors':factors,'is_prime':original>1 and len(factors)==1 and factors[0]['power']==1}
 @app.get('/')
-def root():return FileResponse('static/index.html')
+def root():return FileResponse(str(BASE_DIR/'static'/'index.html'))
