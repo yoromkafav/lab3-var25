@@ -1,30 +1,70 @@
-import os,sqlite3,time,hashlib,secrets
+import os, sqlite3, time, secrets
 from pathlib import Path
 from typing import Optional
-from collections import defaultdict,deque
-from fastapi import FastAPI,Request,HTTPException,Header,Depends
-from fastapi.responses import JSONResponse,FileResponse
-BASE_DIR=Path(__file__).resolve().parent
-DB=os.getenv('DB_PATH','/tmp/konditerskaya.db' if os.getenv('VERCEL') else str(BASE_DIR/'konditerskaya.db')); app=FastAPI(title='Кондитерская API',version='1.0.0')
+from collections import defaultdict, deque
+from fastapi import FastAPI, Request, Response, HTTPException, Depends
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
+from fastapi.staticfiles import StaticFiles
+import auth
+
+BASE_DIR = Path(__file__).resolve().parent
+DB = os.getenv('DB_PATH', '/tmp/konditerskaya.db' if os.getenv('VERCEL') else str(BASE_DIR/'konditerskaya.db'))
+app = FastAPI(
+    title='Кондитерская «Сладкий дом»', version='1.1.0',
+    description="""[Вход на сайте](/login) · [Каталог](/)
+
+Для входа в Swagger нажмите **Authorize**, укажите электронную почту в поле
+**Username** и пароль в **Password**. Выполните **GET /api/v1/account**,
+чтобы проверить роль. Для выхода из Swagger нажмите **Authorize → Logout**.
+
+Если вы уже вошли на сайте в этом браузере, Swagger также принимает сеанс сайта.
+Данные из Authorize имеют приоритет. Чтобы полностью выйти, завершите оба входа."""
+)
+app.mount('/static', StaticFiles(directory=str(BASE_DIR/'static')), name='static')
+basic = HTTPBasic(auto_error=False, scheme_name="Login",
+                  description="Username — электронная почта. Password — пароль из отчёта.")
+# Cookie сайта не требует ручного ввода в Swagger.
 def db():
- c=sqlite3.connect(DB);c.row_factory=sqlite3.Row;return c
-with db() as c:
- c.executescript('''CREATE TABLE IF NOT EXISTS accounts(id TEXT PRIMARY KEY,email TEXT UNIQUE,password_hash TEXT,full_name TEXT,role TEXT,email_confirmed INT DEFAULT 0,is_logged_in INT DEFAULT 0,is_blocked INT DEFAULT 0);CREATE TABLE IF NOT EXISTS categories(id INTEGER PRIMARY KEY,name TEXT UNIQUE,description TEXT);CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY,category_id INTEGER REFERENCES categories,name TEXT,description TEXT,price REAL,weight_grams INT,is_available INT DEFAULT 1);CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY,account_id TEXT REFERENCES accounts,status_code TEXT DEFAULT 'NEW',pickup_date TEXT,comment TEXT);CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY,order_id INTEGER REFERENCES orders ON DELETE CASCADE,product_id INTEGER,quantity INT,unit_price REAL,status_code TEXT DEFAULT 'QUEUED',UNIQUE(order_id,product_id));''')
- if not c.execute("select 1 from accounts where email='admin@konditerskaya.local'").fetchone():c.execute('insert into accounts values(?,?,?,?,?,?,0,0)',('admin','admin@konditerskaya.local',hashlib.sha256(b'Admin12345!').hexdigest(),'Администратор','ADMIN',1))
- if not c.execute('select 1 from categories').fetchone():
-  c.executemany('insert into categories(name,description) values(?,?)',[('Торты','Торты на заказ'),('Пирожные','Порционные десерты')]);c.execute('insert into products(category_id,name,description,price,weight_grams) values(1,?,?,?,?)',('Торт «Медовик»','Мёд, сметанный крем',21,1000))
+    connection = sqlite3.connect(DB)
+    connection.row_factory = sqlite3.Row
+    return connection
+
+
+with db() as connection:
+    connection.executescript((BASE_DIR/'sql/01_schema.sql').read_text(encoding='utf-8'))
+    auth.initialize(connection)
+    if not connection.execute('SELECT 1 FROM categories').fetchone():
+        connection.executescript((BASE_DIR/'sql/02_seed.sql').read_text(encoding='utf-8'))
+
 limits=defaultdict(deque)
 @app.middleware('http')
 async def rate(request,call):
  q=limits[request.client.host if request.client else '?'];n=time.time()
  while q and q[0]<n-60:q.popleft()
  if len(q)>=60:return JSONResponse(status_code=429,content={'error':{'code':'TOO_MANY_REQUESTS','message':'Лимит 60 запросов в минуту'}})
- q.append(n);return await call(request)
-def actor(x_user_id:Optional[str]=Header(None)):
- if not x_user_id:return None
- with db() as c:r=c.execute('select * from accounts where id=? and is_logged_in=1 and is_blocked=0',(x_user_id,)).fetchone()
- if not r:raise HTTPException(401,'UNAUTHORIZED')
- return dict(r)
+ q.append(n)
+ response = await call(request)
+ if request.url.path.startswith('/api/'):
+  response.headers['Cache-Control'] = 'no-store'
+ return response
+
+
+def actor(request: Request, credentials: Optional[HTTPBasicCredentials] = Depends(basic)):
+    if credentials:
+        with db() as c:
+            return auth.authenticate(c, credentials.username, credentials.password)
+    token = request.cookies.get(auth.COOKIE)
+    if not token:
+        raise HTTPException(401, 'UNAUTHORIZED')
+    user = obj("""SELECT accounts.* FROM sessions JOIN accounts ON accounts.id=sessions.account_id
+                  WHERE sessions.digest=? AND sessions.expires>? AND accounts.is_blocked=0
+                  AND accounts.email_confirmed=1""", (auth.session_key(token), int(time.time())))
+    if not user:
+        raise HTTPException(401, 'UNAUTHORIZED')
+    return user
+
+
 def need(a,roles):
  if not a:raise HTTPException(401,'UNAUTHORIZED')
  if a['role'] not in roles:raise HTTPException(403,{'code':'FORBIDDEN','message':'Недостаточно прав'})
@@ -35,26 +75,44 @@ def obj(sql,args=()):
 def run(sql,args=()):
  with db() as c:q=c.execute(sql,args);c.commit();return q.lastrowid
 @app.post('/api/v1/auth/register',status_code=201)
-def register(x:dict):
- email=x.get('email','').lower().strip();pw=x.get('password','');name=x.get('fullName','').strip()
- if '@' not in email or len(pw)<8 or not name:raise HTTPException(400,'VALIDATION_ERROR')
- try:run('insert into accounts(id,email,password_hash,full_name,role) values(?,?,?,?,?)',(secrets.token_hex(16),email,hashlib.sha256(pw.encode()).hexdigest(),name,'USER'))
- except sqlite3.IntegrityError:raise HTTPException(409,'EMAIL_ALREADY_EXISTS')
- return {'data':{'email':email}}
+def register(x: auth.Registration):
+    email, name = x.email.lower().strip(), x.fullName.strip()
+    if '@' not in email or len(x.password) < 8 or not name:
+        raise HTTPException(400,'VALIDATION_ERROR')
+    try:
+        run("INSERT INTO accounts(id,email,password_hash,full_name,role) VALUES(?,?,?,?,?)",
+            (secrets.token_hex(16), email, auth.hash_password(x.password), name, 'USER'))
+    except sqlite3.IntegrityError:
+        raise HTTPException(409,'EMAIL_ALREADY_EXISTS')
+    return {'data': {'email': email}}
+
+
 @app.post('/api/v1/auth/confirm-email')
 def confirm(x:dict):run('update accounts set email_confirmed=1 where email=?',(x.get('email','').lower(),));return {'data':{'confirmed':True}}
-@app.post('/api/v1/auth/login')
-def login(x:dict):
- a=obj('select * from accounts where email=?',(x.get('email','').lower(),))
- if not a or a['password_hash']!=hashlib.sha256(x.get('password','').encode()).hexdigest() or not a['email_confirmed'] or a['is_blocked']:raise HTTPException(401,'INVALID_CREDENTIALS')
- run('update accounts set is_logged_in=1 where id=?',(a['id'],));return {'data':{'accountId':a['id'],'role':a['role'],'email':a['email']}}
-@app.post('/api/v1/auth/logout')
-def logout(a=Header(None,alias='X-User-Id')):
- if not a:raise HTTPException(401,'UNAUTHORIZED')
- run('update accounts set is_logged_in=0 where id=?',(a,));return {'data':{'loggedOut':True}}
-@app.get('/api/v1/account')
+@app.post('/api/v1/auth/login', summary='Войти на сайте')
+def login(x: auth.Login, request: Request, response: Response):
+    with db() as c:
+        user = auth.authenticate(c, x.email, x.password)
+        auth.begin_session(c, request, response, user['id'])
+    return {'data': {'accountId': user['id'], 'role': user['role'],
+                     'email': user['email'], 'fullName': user['full_name']}}
+
+
+@app.post('/api/v1/auth/logout', summary='Завершить сеанс сайта')
+def logout(request: Request, response: Response):
+    token = request.cookies.get(auth.COOKIE, '')
+    run('DELETE FROM sessions WHERE digest=?', (auth.session_key(token),))
+    response.delete_cookie(auth.COOKIE)
+    return {'data': {'loggedOut': True}}
+
+
+@app.get('/api/v1/account', summary='Показать мой профиль и роль')
 def account(a=Depends(actor)):
- need(a,('USER','OPERATOR','ADMIN'));return {'data':{k:v for k,v in a.items() if k!='password_hash'}}
+    need(a, ('USER','OPERATOR','ADMIN'))
+    profile = {k: a[k] for k in ('id','email','full_name','role','email_confirmed','is_blocked')}
+    return {'data': {**profile, 'is_logged_in': 1}}
+
+
 @app.get('/api/v1/order-statuses')
 def order_statuses():return {'data':['NEW','CONFIRMED','IN_PRODUCTION','READY','COMPLETED','CANCELLED']}
 @app.get('/api/v1/item-statuses')
@@ -112,5 +170,7 @@ def factorize(n:int):
   d+=1
  if n>1:factors.append({'prime':n,'power':1})
  return {'number':original,'factors':factors,'is_prime':original>1 and len(factors)==1 and factors[0]['power']==1}
-@app.get('/')
-def root():return FileResponse(str(BASE_DIR/'static'/'index.html'))
+@app.get('/login', include_in_schema=False)
+@app.get('/', include_in_schema=False)
+def root():
+    return FileResponse(str(BASE_DIR/'static'/'index.html'), headers={'Cache-Control': 'no-cache'})

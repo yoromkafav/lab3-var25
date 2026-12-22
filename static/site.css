@@ -1,0 +1,60 @@
+:root{--ink:#402322;--berry:#a32b4e;--paper:#fffbf6;--blush:#fae9e5}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.55 system-ui,sans-serif}
+body:has(dialog[open]){overflow:hidden}
+a{color:inherit;text-decoration:none}
+svg{width:1.25em;height:1.25em;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 23px;background:var(--berry);color:white;border:none;border-radius:30px;font:600 15px/1.35 system-ui;cursor:pointer}
+button:hover,.btn:hover{background:#82203e}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #bf5375;outline-offset:3px}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:16px 7%;gap:12px}
+header{position:sticky;top:0;z-index:1;background:#fffbf6f7;border-bottom:1px solid #51262317}
+.logo{display:flex;align-items:center;gap:8px;color:var(--berry);font:bold 25px Georgia,serif}
+.logo svg,.mark svg{width:38px;height:38px;stroke-width:2}
+nav{display:flex;gap:32px}
+nav a:hover,footer a:hover{text-decoration:underline}
+section{padding:52px 8%;scroll-margin-top:80px}
+.hero{background:linear-gradient(90deg,#fff5e9 19%,#fff5e9f2 36%,#fff5e922 80%),url('https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1600&q=85') center/cover,#f3cabe;padding-block:clamp(55px,7vw,110px)}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.12;margin:0}
+h1{font-size:clamp(38px,5vw,78px);letter-spacing:-.04em}
+h2{font-size:clamp(28px,3vw,43px)}
+h3{font-size:24px}
+.small{font-size:13px;letter-spacing:.07em;text-transform:uppercase;color:var(--berry);font-weight:650}
+.hero p{max-width:465px;margin:0 0 22px}
+.hero h1+p{margin-top:20px}
+#products{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:22px;margin-top:28px}
+article{padding:28px;border-radius:22px;border:1px solid #eddbcc;background:#fff5e9}
+article:nth-child(even),#about{background:var(--blush)}
+article p{margin:8px 0 18px}
+strong{color:var(--berry)}
+#about p{max-width:660px}
+footer{background:var(--ink);color:white;flex-wrap:wrap;padding-block:30px}
+dialog{width:min(430px,94vw);max-height:94dvh;color:var(--ink);background:var(--paper);padding:36px;border:none;border-radius:26px;text-align:center;box-shadow:0 24px 90px #26081640}
+dialog::backdrop{background:#2d151981;backdrop-filter:blur(5px)}
+.mark{display:grid;place-items:center;width:62px;height:62px;background:var(--blush);border-radius:50%;color:var(--berry);margin:0 auto 18px}
+dialog h2{font-size:30px;letter-spacing:-.03em;margin-bottom:24px}
+form{text-align:left}
+label{display:block;font-size:14px;font-weight:600;margin:16px 0 6px}
+input{width:100%;border:1px solid #d7c6bd;border-radius:12px;padding:13px 14px;font:16px/1.4 system-ui;color:var(--ink);background:white}
+.field{position:relative}
+#password{padding-right:48px}
+#eye,#close{position:absolute;color:#674d4c;background:transparent;padding:0;width:42px;height:42px}
+#eye{top:5px;right:4px}
+#slash{display:none}
+#password[type=text]+button #slash{display:block}
+#close{right:10px;top:10px;font:26px system-ui}
+#close:hover,#eye:hover{background:var(--blush);border-radius:50%}
+#submit,#logout{width:100%;margin-top:24px;font-size:16px}
+#error{color:#a31a33;font-size:14px;margin:12px 0 0}
+#error:empty{display:none}
+#who{color:var(--berry);font-weight:bold;margin:0}
+#address{margin:4px 0 20px;overflow-wrap:anywhere}
+#access{font-size:15px;background:var(--blush);padding:14px;border-radius:12px}
+@media(max-width:760px){
+  nav{display:none}header{padding:14px 4%}.logo{font-size:19px;gap:4px}.logo svg{width:28px}
+  #open{padding:11px 14px;font-size:14px}
+  .hero{background-image:linear-gradient(#fff5e9e8,#fff5e9cc),url('https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80')}
+  dialog{padding:30px 22px}dialog h2{font-size:26px}section{padding:40px 6%}
+}
+.order{display:flex;gap:12px;flex-wrap:wrap}.order input{max-width:230px}

@@ -1,5 +1,73 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Кондитерская — сладкие моменты</title><style>
-:root{--ink:#38251f;--cream:#fff8f1;--pink:#d65c72;--gold:#dda55c}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 system-ui,sans-serif}header{padding:18px 6%;display:flex;justify-content:space-between;align-items:center;background:#fff;position:sticky;top:0;box-shadow:0 3px 20px #38251f12;z-index:2}.logo{font-size:22px;font-weight:800}.logo span{color:var(--pink)}nav a{margin-left:24px;color:var(--ink);text-decoration:none}.hero{padding:86px 8%;background:linear-gradient(90deg,#fff8f1 35%,#fff8f177),url('https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1600&q=85') center/cover;min-height:390px}.hero h1{font:600 clamp(38px,6vw,66px)/1.05 Georgia;max-width:620px;margin:12px 0}.hero p{max-width:470px}.btn{border:0;border-radius:25px;background:var(--pink);color:white;padding:13px 22px;font-weight:700;cursor:pointer}.section{padding:58px 7%}.section h2{font:600 36px Georgia;margin:0 0 8px}.muted{color:#806e66}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;margin-top:28px}.card{background:white;border-radius:18px;overflow:hidden;box-shadow:0 8px 26px #38251f12}.card .pic{height:170px;background:linear-gradient(135deg,#f8d7ce,#f3bd83);display:grid;place-items:center;font-size:70px}.cardbody{padding:18px}.price{font-weight:800;color:var(--pink);font-size:19px}.order{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}.order input{padding:13px;border:1px solid #e6d6ce;border-radius:10px;min-width:220px}footer{background:#38251f;color:#fff4eb;padding:30px 7%;margin-top:30px}@media(max-width:600px){nav{display:none}.hero{padding-top:55px}}
-</style></head><body><header><div class="logo">🍰 <span>Сладкий</span> дом</div><nav><a href="#catalog">Каталог</a><a href="#about">О нас</a><a href="#order">Заказать</a></nav><button class="btn" onclick="document.querySelector('#catalog').scrollIntoView({behavior:'smooth'})">Выбрать десерт</button></header><section class="hero"><p>Кондитерская ручной работы · Минск</p><h1>Сделано с любовью. Украшено вкусом.</h1><p>Торты и десерты для ваших самых тёплых событий. Готовим из натуральных ингредиентов и с вниманием к деталям.</p><button class="btn" onclick="document.querySelector('#catalog').scrollIntoView({behavior:'smooth'})">Смотреть каталог</button></section><section id="catalog" class="section"><h2>Любимые десерты</h2><p class="muted">Свежая выпечка и авторские рецепты каждый день</p><div id="products" class="grid"><div class="muted">Загружаем меню…</div></div></section><section id="about" class="section"><h2>Маленькая кондитерская с большим сердцем</h2><p class="muted">Создаём десерты для дней рождения, семейных встреч и просто хорошего настроения. Заказы готовим вручную и бережно упаковываем.</p></section><section id="order" class="section"><h2>Оставить заявку</h2><p class="muted">Укажите имя и телефон — мы свяжемся с вами и поможем выбрать десерт.</p><div class="order"><input id="name" placeholder="Ваше имя"><input id="phone" placeholder="Телефон"><button class="btn" onclick="alert('Спасибо! Позвоните нам: +375 29 000-00-00 — оформление заявки подключается администратором.')">Заказать звонок</button></div></section><footer>Сладкий дом · Минск · Ежедневно 9:00–20:00 · +375 29 000-00-00</footer><script>
-const emojis=['🎂','🧁','🍰','🍪','🥐','🍓'];fetch('/api/v1/products').then(r=>r.json()).then(j=>{const a=j.data||[];document.querySelector('#products').innerHTML=a.map((p,i)=>`<article class="card"><div class="pic">${emojis[i%emojis.length]}</div><div class="cardbody"><h3>${p.name}</h3><p class="muted">${p.description||'Приготовлено вручную из свежих продуктов'}</p><div class="price">${Number(p.price).toFixed(2)} BYN</div></div></article>`).join('')||'<p>Скоро добавим десерты в меню.</p>'}).catch(()=>document.querySelector('#products').innerHTML='<p>Меню временно недоступно.</p>');
-</script></body></html>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сладкий дом — кондитерская в Минске</title>
+  <link rel="stylesheet" href="/static/site.css">
+  <script defer src="/static/site.js"></script>
+</head>
+<body>
+  <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="cake" viewBox="0 0 40 40">
+      <path d="M5 32h30M8 32V17q0-4 4-4h16q4 0 4 4v15M8 20q4-5 8 0t8 0 8 0M8 26h24M20 13V9M20 9Q15 7 20 2q5 5 0 7Z"/>
+    </symbol>
+    <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  </svg>
+  <header>
+    <a href="/" class="logo"><svg><use href="#cake"/></svg>Сладкий дом</a>
+    <nav><a href="#catalog">Каталог</a><a href="#about">О нас</a><a href="#order">Заказать</a></nav>
+    <button id="open" aria-haspopup="dialog"><svg><use href="#person"/></svg><span id="label">Войти</span></button>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="small">Кондитерская ручной работы · Минск</p>
+      <h1>Сделано с любовью.<br>Украшено вкусом.</h1>
+      <p>Торты и десерты для ваших самых тёплых событий. Готовим из натуральных ингредиентов и с вниманием к деталям.</p>
+      <a class="btn" href="#catalog">Смотреть каталог</a>
+    </section>
+    <section id="catalog">
+      <h2>Любимые десерты</h2>
+      <div id="products" aria-live="polite">Загружаем меню…</div>
+    </section>
+    <section id="about">
+      <h2>Маленькая кондитерская с большим сердцем</h2>
+      <p>Создаём десерты для дней рождения, семейных встреч и просто хорошего настроения. Заказы готовим вручную и бережно упаковываем.</p>
+    </section>
+    <section id="order">
+      <h2>Оставить заявку</h2>
+      <p>Заказ обратного звонка пока доступен только в демонстрационном режиме.</p>
+      <div class="order">
+        <input aria-label="Ваше имя" placeholder="Ваше имя" autocomplete="name">
+        <input type="tel" aria-label="Телефон" placeholder="Телефон" autocomplete="tel">
+        <button id="callback">Заказать звонок</button>
+      </div>
+      <p id="notice" role="status"></p>
+    </section>
+  </main>
+  <footer>Сладкий дом · Минск · Ежедневно 9:00–20:00 <a href="/docs">Swagger API ↗</a></footer>
+  <dialog id="window" aria-labelledby="title">
+    <button id="close" aria-label="Закрыть" type="button">×</button>
+    <div class="mark"><svg><use href="#cake"/></svg></div>
+    <h2 id="title">Вход в личный кабинет</h2>
+    <form id="login" method="post" action="/api/v1/auth/login">
+      <label for="email">Электронная почта</label>
+      <input id="email" name="email" type="email" placeholder="name@example.com" required maxlength="254" autocomplete="username" autofocus>
+      <label for="password">Пароль</label>
+      <div class="field">
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="Введите пароль">
+        <button type="button" aria-label="Показать пароль" id="eye">
+          <svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M3 3L21 21"/></svg>
+        </button>
+      </div>
+      <button id="submit" type="submit">Войти</button>
+    </form>
+    <div id="profile" hidden>
+      <p id="who"></p><p id="address"></p>
+      <div id="access"></div>
+      <button id="logout">Выйти</button>
+    </div>
+    <p id="error" role="alert"></p>
+  </dialog>
+</body>
+</html>

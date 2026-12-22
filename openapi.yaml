@@ -1,8 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Кондитерская API",
-    "version": "1.0.0"
+    "title": "Кондитерская «Сладкий дом»",
+    "description": "[Вход на сайте](/login) · [Каталог](/)\n\nДля входа в Swagger нажмите **Authorize**, укажите электронную почту в поле\n**Username** и пароль в **Password**. Выполните **GET /api/v1/account**,\nчтобы проверить роль. Для выхода из Swagger нажмите **Authorize → Logout**.\n\nЕсли вы уже вошли на сайте в этом браузере, Swagger также принимает сеанс сайта.\nДанные из Authorize имеют приоритет. Чтобы полностью выйти, завершите оба входа.",
+    "version": "1.1.0"
   },
   "paths": {
     "/api/v1/auth/register": {
@@ -13,9 +14,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "type": "object",
-                "title": "X"
+                "$ref": "#/components/schemas/Registration"
               }
             }
           },
@@ -83,15 +82,13 @@
     },
     "/api/v1/auth/login": {
       "post": {
-        "summary": "Login",
+        "summary": "Войти на сайте",
         "operationId": "login_api_v1_auth_login_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "type": "object",
-                "title": "X"
+                "$ref": "#/components/schemas/Login"
               }
             }
           },
@@ -121,34 +118,14 @@
     },
     "/api/v1/auth/logout": {
       "post": {
-        "summary": "Logout",
+        "summary": "Завершить сеанс сайта",
         "operationId": "logout_api_v1_auth_logout_post",
-        "parameters": [
-          {
-            "name": "X-User-Id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "title": "X-User-Id"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
               }
             }
           }
@@ -157,26 +134,8 @@
     },
     "/api/v1/account": {
       "get": {
-        "summary": "Account",
+        "summary": "Показать мой профиль и роль",
         "operationId": "account_api_v1_account_get",
-        "parameters": [
-          {
-            "name": "x-user-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Id"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -185,18 +144,13 @@
                 "schema": {}
               }
             }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
           }
-        }
+        },
+        "security": [
+          {
+            "Login": []
+          }
+        ]
       }
     },
     "/api/v1/order-statuses": {
@@ -249,35 +203,17 @@
       "post": {
         "summary": "Category Add",
         "operationId": "category_add_api_v1_categories_post",
-        "parameters": [
-          {
-            "name": "x-user-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Id"
-            }
-          }
-        ],
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
                 "additionalProperties": true,
+                "type": "object",
                 "title": "X"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -298,7 +234,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Login": []
+          }
+        ]
       }
     },
     "/api/v1/categories/{i}": {
@@ -340,6 +281,11 @@
       "patch": {
         "summary": "Category Edit",
         "operationId": "category_edit_api_v1_categories__i__patch",
+        "security": [
+          {
+            "Login": []
+          }
+        ],
         "parameters": [
           {
             "name": "i",
@@ -348,22 +294,6 @@
             "schema": {
               "type": "integer",
               "title": "I"
-            }
-          },
-          {
-            "name": "x-user-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Id"
             }
           }
         ],
@@ -403,6 +333,11 @@
       "delete": {
         "summary": "Category Del",
         "operationId": "category_del_api_v1_categories__i__delete",
+        "security": [
+          {
+            "Login": []
+          }
+        ],
         "parameters": [
           {
             "name": "i",
@@ -411,22 +346,6 @@
             "schema": {
               "type": "integer",
               "title": "I"
-            }
-          },
-          {
-            "name": "x-user-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Id"
             }
           }
         ],
@@ -470,35 +389,17 @@
       "post": {
         "summary": "Product Add",
         "operationId": "product_add_api_v1_products_post",
-        "parameters": [
-          {
-            "name": "x-user-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Id"
-            }
-          }
-        ],
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
                 "additionalProperties": true,
+                "type": "object",
                 "title": "X"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -519,7 +420,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Login": []
+          }
+        ]
       }
     },
     "/api/v1/products/{i}": {
@@ -561,6 +467,11 @@
       "patch": {
         "summary": "Product Edit",
         "operationId": "product_edit_api_v1_products__i__patch",
+        "security": [
+          {
+            "Login": []
+          }
+        ],
         "parameters": [
           {
             "name": "i",
@@ -569,22 +480,6 @@
             "schema": {
               "type": "integer",
               "title": "I"
-            }
-          },
-          {
-            "name": "x-user-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Id"
             }
           }
         ],
@@ -624,6 +519,11 @@
       "delete": {
         "summary": "Product Del",
         "operationId": "product_del_api_v1_products__i__delete",
+        "security": [
+          {
+            "Login": []
+          }
+        ],
         "parameters": [
           {
             "name": "i",
@@ -632,22 +532,6 @@
             "schema": {
               "type": "integer",
               "title": "I"
-            }
-          },
-          {
-            "name": "x-user-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Id"
             }
           }
         ],
@@ -677,24 +561,6 @@
       "get": {
         "summary": "Orders",
         "operationId": "orders_api_v1_orders_get",
-        "parameters": [
-          {
-            "name": "x-user-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Id"
-            }
-          }
-        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -703,51 +569,28 @@
                 "schema": {}
               }
             }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
           }
-        }
+        },
+        "security": [
+          {
+            "Login": []
+          }
+        ]
       },
       "post": {
         "summary": "Order Add",
         "operationId": "order_add_api_v1_orders_post",
-        "parameters": [
-          {
-            "name": "x-user-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Id"
-            }
-          }
-        ],
         "requestBody": {
-          "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
                 "additionalProperties": true,
+                "type": "object",
                 "title": "X"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -768,13 +611,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "Login": []
+          }
+        ]
       }
     },
     "/api/v1/orders/{i}": {
       "get": {
         "summary": "Order Get",
         "operationId": "order_get_api_v1_orders__i__get",
+        "security": [
+          {
+            "Login": []
+          }
+        ],
         "parameters": [
           {
             "name": "i",
@@ -783,22 +636,6 @@
             "schema": {
               "type": "integer",
               "title": "I"
-            }
-          },
-          {
-            "name": "x-user-id",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-User-Id"
             }
           }
         ],
@@ -860,22 +697,6 @@
           }
         }
       }
-    },
-    "/": {
-      "get": {
-        "summary": "Root",
-        "operationId": "root__get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -892,6 +713,59 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Login": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "title": "Email",
+            "example": "user@konditerskaya.local"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "example": "пароль из отчёта"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "Login"
+      },
+      "Registration": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "title": "Email",
+            "example": "user@konditerskaya.local"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "example": "пароль из отчёта"
+          },
+          "fullName": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Fullname"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "fullName"
+        ],
+        "title": "Registration"
       },
       "ValidationError": {
         "properties": {
@@ -932,6 +806,13 @@
           "type"
         ],
         "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "Login": {
+        "type": "http",
+        "description": "Username — электронная почта. Password — пароль из отчёта.",
+        "scheme": "basic"
       }
     }
   }
