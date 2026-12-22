@@ -19,7 +19,8 @@ uvicorn main:app --reload
 После входа в кабинете отображаются роль, адрес и доступные действия.
 Кнопка «Выйти» удаляет текущий сеанс. Срок сеанса ограничен 8 часами.
 
-В /docs нажмите Authorize. Введите почту в Username и пароль в Password.
+Кнопка «Swagger UI» в шапке сайта и в окне входа открывает /docs в новой вкладке.
+В Swagger UI нажмите Authorize. Введите почту в Username и пароль в Password.
 Нажмите Authorize и Close. Выполните GET /api/v1/account через Try it out → Execute.
 Swagger передаёт HTTP Basic с защищёнными запросами. Сервер проверяет пароль при
 обращении к методу. Для выхода нажмите Authorize → Logout.

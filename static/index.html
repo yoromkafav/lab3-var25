@@ -17,7 +17,10 @@
   <header>
     <a href="/" class="logo"><svg><use href="#cake"/></svg>Сладкий дом</a>
     <nav><a href="#catalog">Каталог</a><a href="#about">О нас</a><a href="#order">Заказать</a></nav>
-    <button id="open" aria-haspopup="dialog"><svg><use href="#person"/></svg><span id="label">Войти</span></button>
+    <div class="header-actions">
+      <a class="btn swagger-link" href="/docs" target="_blank" rel="noopener" aria-label="Swagger UI (в новой вкладке)">Swagger UI <span aria-hidden="true">↗</span></a>
+      <button id="open" aria-haspopup="dialog"><svg><use href="#person"/></svg><span id="label">Войти</span></button>
+    </div>
   </header>
   <main>
     <section class="hero">
@@ -45,7 +48,7 @@
       <p id="notice" role="status"></p>
     </section>
   </main>
-  <footer>Сладкий дом · Минск · Ежедневно 9:00–20:00 <a href="/docs">Swagger API ↗</a></footer>
+  <footer>Сладкий дом · Минск · Ежедневно 9:00–20:00 <a href="/docs" target="_blank" rel="noopener">Swagger UI ↗</a></footer>
   <dialog id="window" aria-labelledby="title">
     <button id="close" aria-label="Закрыть" type="button">×</button>
     <div class="mark"><svg><use href="#cake"/></svg></div>
@@ -68,6 +71,7 @@
       <button id="logout">Выйти</button>
     </div>
     <p id="error" role="alert"></p>
+    <a class="swagger-link" href="/docs" target="_blank" rel="noopener" aria-label="Swagger UI (в новой вкладке)">Swagger UI <span aria-hidden="true">↗</span></a>
   </dialog>
 </body>
 </html>
